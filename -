@@ -1,0 +1,3543 @@
+openapi: 3.0.3
+info:
+  title: Fleet API
+  version: 1.0.0
+  description: Backend API documentation for the fleet system.
+paths:
+  /api/missions/:
+    get:
+      operationId: missions_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - missions
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Mission'
+          description: ''
+    post:
+      operationId: missions_create
+      tags:
+      - missions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Mission'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Mission'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Mission'
+        required: true
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mission'
+          description: ''
+  /api/missions/{id}/:
+    get:
+      operationId: missions_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - missions
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mission'
+          description: ''
+    put:
+      operationId: missions_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - missions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Mission'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Mission'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Mission'
+        required: true
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mission'
+          description: ''
+    patch:
+      operationId: missions_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - missions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedMission'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedMission'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedMission'
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mission'
+          description: ''
+    delete:
+      operationId: missions_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - missions
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/missions/{id}/accept/:
+    post:
+      operationId: missions_accept_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - missions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Mission'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Mission'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Mission'
+        required: true
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mission'
+          description: ''
+  /api/missions/{id}/done/:
+    post:
+      operationId: missions_done_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - missions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Mission'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Mission'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Mission'
+        required: true
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mission'
+          description: ''
+  /api/missions/{id}/reject/:
+    post:
+      operationId: missions_reject_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - missions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Mission'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Mission'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Mission'
+        required: true
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mission'
+          description: ''
+  /api/missions/report/:
+    get:
+      operationId: missions_report_retrieve
+      tags:
+      - missions
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/missions/requests/:
+    get:
+      operationId: missions_requests_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - missions
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MissionRequest'
+          description: ''
+    post:
+      operationId: missions_requests_create
+      tags:
+      - missions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MissionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MissionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MissionRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MissionRequest'
+          description: ''
+  /api/missions/requests/{id}/:
+    get:
+      operationId: missions_requests_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - missions
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MissionRequest'
+          description: ''
+    put:
+      operationId: missions_requests_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - missions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MissionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MissionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MissionRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MissionRequest'
+          description: ''
+    patch:
+      operationId: missions_requests_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - missions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedMissionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedMissionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedMissionRequest'
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MissionRequest'
+          description: ''
+    delete:
+      operationId: missions_requests_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - missions
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/missions/requests/{id}/accept/:
+    post:
+      operationId: missions_requests_accept_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - missions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MissionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MissionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MissionRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MissionRequest'
+          description: ''
+  /api/missions/requests/{id}/reject/:
+    post:
+      operationId: missions_requests_reject_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - missions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MissionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MissionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MissionRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MissionRequest'
+          description: ''
+  /api/reports/offenses/:
+    get:
+      operationId: reports_offenses_list
+      parameters:
+      - in: query
+        name: date_from
+        schema:
+          type: string
+          format: date-time
+      - in: query
+        name: date_to
+        schema:
+          type: string
+          format: date-time
+      - in: query
+        name: driverId
+        schema:
+          type: number
+      - in: query
+        name: missionId
+        schema:
+          type: number
+      - in: query
+        name: offenseType
+        schema:
+          type: string
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: severity
+        schema:
+          type: string
+          enum:
+          - critical
+          - high
+          - low
+          - medium
+        description: |-
+          * `low` - Low
+          * `medium` - Medium
+          * `high` - High
+          * `critical` - Critical
+      - in: query
+        name: source
+        schema:
+          type: string
+      tags:
+      - reports
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Offense'
+          description: ''
+    post:
+      operationId: reports_offenses_create
+      tags:
+      - reports
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Offense'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Offense'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Offense'
+        required: true
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Offense'
+          description: ''
+  /api/reports/offenses/{id}/:
+    get:
+      operationId: reports_offenses_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this offense.
+        required: true
+      tags:
+      - reports
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Offense'
+          description: ''
+    put:
+      operationId: reports_offenses_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this offense.
+        required: true
+      tags:
+      - reports
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Offense'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Offense'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Offense'
+        required: true
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Offense'
+          description: ''
+    patch:
+      operationId: reports_offenses_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this offense.
+        required: true
+      tags:
+      - reports
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedOffense'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedOffense'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedOffense'
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Offense'
+          description: ''
+    delete:
+      operationId: reports_offenses_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this offense.
+        required: true
+      tags:
+      - reports
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/reports/operational/:
+    get:
+      operationId: reports_operational_retrieve
+      tags:
+      - reports
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/reports/operational/export/xlsx/:
+    get:
+      operationId: reports_operational_export_xlsx_retrieve
+      tags:
+      - reports
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/schema/:
+    get:
+      operationId: schema_retrieve
+      description: |-
+        OpenApi3 schema for this API. Format can be selected via content negotiation.
+
+        - YAML: application/vnd.oai.openapi
+        - JSON: application/vnd.oai.openapi+json
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - yaml
+      - in: query
+        name: lang
+        schema:
+          type: string
+          enum:
+          - af
+          - ar
+          - ar-dz
+          - ast
+          - az
+          - be
+          - bg
+          - bn
+          - br
+          - bs
+          - ca
+          - ckb
+          - cs
+          - cy
+          - da
+          - de
+          - dsb
+          - el
+          - en
+          - en-au
+          - en-gb
+          - eo
+          - es
+          - es-ar
+          - es-co
+          - es-mx
+          - es-ni
+          - es-ve
+          - et
+          - eu
+          - fa
+          - fi
+          - fr
+          - fy
+          - ga
+          - gd
+          - gl
+          - he
+          - hi
+          - hr
+          - hsb
+          - hu
+          - hy
+          - ia
+          - id
+          - ig
+          - io
+          - is
+          - it
+          - ja
+          - ka
+          - kab
+          - kk
+          - km
+          - kn
+          - ko
+          - ky
+          - lb
+          - lt
+          - lv
+          - mk
+          - ml
+          - mn
+          - mr
+          - ms
+          - my
+          - nb
+          - ne
+          - nl
+          - nn
+          - os
+          - pa
+          - pl
+          - pt
+          - pt-br
+          - ro
+          - ru
+          - sk
+          - sl
+          - sq
+          - sr
+          - sr-latn
+          - sv
+          - sw
+          - ta
+          - te
+          - tg
+          - th
+          - tk
+          - tr
+          - tt
+          - udm
+          - ug
+          - uk
+          - ur
+          - uz
+          - vi
+          - zh-hans
+          - zh-hant
+      tags:
+      - schema
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/vnd.oai.openapi:
+              schema:
+                type: object
+                additionalProperties: {}
+            application/yaml:
+              schema:
+                type: object
+                additionalProperties: {}
+            application/vnd.oai.openapi+json:
+              schema:
+                type: object
+                additionalProperties: {}
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/users/:
+    get:
+      operationId: users_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - users
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/User'
+          description: ''
+    post:
+      operationId: users_create
+      tags:
+      - users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/User'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/User'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/User'
+        required: true
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+  /api/users/{id}/:
+    get:
+      operationId: users_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - users
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+    put:
+      operationId: users_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/User'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/User'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/User'
+        required: true
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+    patch:
+      operationId: users_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedUser'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedUser'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedUser'
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+    delete:
+      operationId: users_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - users
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/users/allowed-roles/:
+    get:
+      operationId: users_allowed_roles_retrieve
+      tags:
+      - users
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/users/dashboard/summary/:
+    get:
+      operationId: users_dashboard_summary_retrieve
+      tags:
+      - users
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/users/drivers/:
+    get:
+      operationId: users_drivers_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - users
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Driver'
+          description: ''
+    post:
+      operationId: users_drivers_create
+      tags:
+      - users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Driver'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Driver'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Driver'
+        required: true
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Driver'
+          description: ''
+  /api/users/drivers/{id}/:
+    get:
+      operationId: users_drivers_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - users
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Driver'
+          description: ''
+    put:
+      operationId: users_drivers_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Driver'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Driver'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Driver'
+        required: true
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Driver'
+          description: ''
+    patch:
+      operationId: users_drivers_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedDriver'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedDriver'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedDriver'
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Driver'
+          description: ''
+    delete:
+      operationId: users_drivers_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - users
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/users/forgot-password/:
+    post:
+      operationId: users_forgot_password_create
+      tags:
+      - users
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/users/me/:
+    get:
+      operationId: users_me_retrieve
+      tags:
+      - Auth
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthUser'
+          description: ''
+  /api/users/reset-password/:
+    post:
+      operationId: users_reset_password_create
+      tags:
+      - users
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/users/sign-in/:
+    post:
+      operationId: users_sign_in_create
+      tags:
+      - Auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SignIn'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SignIn'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SignIn'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthSession'
+          description: ''
+  /api/users/sign-out/:
+    post:
+      operationId: users_sign_out_create
+      tags:
+      - Auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SignOut'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SignOut'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SignOut'
+        required: true
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/users/sign-up/:
+    post:
+      operationId: users_sign_up_create
+      tags:
+      - Auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SignIn'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SignIn'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SignIn'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthSession'
+          description: ''
+  /api/users/token/refresh/:
+    post:
+      operationId: users_token_refresh_create
+      tags:
+      - Auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenRefreshResponse'
+          description: ''
+  /api/vehicle/groups/:
+    get:
+      operationId: vehicle_groups_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - vehicle
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/VehicleGroup'
+          description: ''
+    post:
+      operationId: vehicle_groups_create
+      tags:
+      - vehicle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VehicleGroup'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VehicleGroup'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VehicleGroup'
+        required: true
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VehicleGroup'
+          description: ''
+  /api/vehicle/groups/{id}/:
+    get:
+      operationId: vehicle_groups_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - vehicle
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VehicleGroup'
+          description: ''
+    put:
+      operationId: vehicle_groups_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - vehicle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VehicleGroup'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VehicleGroup'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VehicleGroup'
+        required: true
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VehicleGroup'
+          description: ''
+    patch:
+      operationId: vehicle_groups_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - vehicle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedVehicleGroup'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedVehicleGroup'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedVehicleGroup'
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VehicleGroup'
+          description: ''
+    delete:
+      operationId: vehicle_groups_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - vehicle
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/vehicle/inspections/:
+    get:
+      operationId: vehicle_inspections_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - vehicle
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/VehicleInspection'
+          description: ''
+    post:
+      operationId: vehicle_inspections_create
+      tags:
+      - vehicle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VehicleInspection'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VehicleInspection'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VehicleInspection'
+        required: true
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VehicleInspection'
+          description: ''
+  /api/vehicle/inspections/{id}/:
+    get:
+      operationId: vehicle_inspections_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - vehicle
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VehicleInspection'
+          description: ''
+    put:
+      operationId: vehicle_inspections_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - vehicle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VehicleInspection'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VehicleInspection'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VehicleInspection'
+        required: true
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VehicleInspection'
+          description: ''
+    patch:
+      operationId: vehicle_inspections_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - vehicle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedVehicleInspection'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedVehicleInspection'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedVehicleInspection'
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VehicleInspection'
+          description: ''
+    delete:
+      operationId: vehicle_inspections_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - vehicle
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/vehicle/map/vehicles/:
+    get:
+      operationId: vehicle_map_vehicles_retrieve
+      tags:
+      - vehicle
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/vehicle/trackings/:
+    get:
+      operationId: vehicle_trackings_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - vehicle
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/VehicleTracking'
+          description: ''
+    post:
+      operationId: vehicle_trackings_create
+      tags:
+      - vehicle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VehicleTracking'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VehicleTracking'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VehicleTracking'
+        required: true
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VehicleTracking'
+          description: ''
+  /api/vehicle/trackings/{id}/:
+    get:
+      operationId: vehicle_trackings_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - vehicle
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VehicleTracking'
+          description: ''
+    put:
+      operationId: vehicle_trackings_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - vehicle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VehicleTracking'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VehicleTracking'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VehicleTracking'
+        required: true
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VehicleTracking'
+          description: ''
+    patch:
+      operationId: vehicle_trackings_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - vehicle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedVehicleTracking'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedVehicleTracking'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedVehicleTracking'
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VehicleTracking'
+          description: ''
+    delete:
+      operationId: vehicle_trackings_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - vehicle
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/vehicle/types/:
+    get:
+      operationId: vehicle_types_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - vehicle
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/VehicleType'
+          description: ''
+    post:
+      operationId: vehicle_types_create
+      tags:
+      - vehicle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VehicleType'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VehicleType'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VehicleType'
+        required: true
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VehicleType'
+          description: ''
+  /api/vehicle/types/{id}/:
+    get:
+      operationId: vehicle_types_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - vehicle
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VehicleType'
+          description: ''
+    put:
+      operationId: vehicle_types_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - vehicle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VehicleType'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VehicleType'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VehicleType'
+        required: true
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VehicleType'
+          description: ''
+    patch:
+      operationId: vehicle_types_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - vehicle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedVehicleType'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedVehicleType'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedVehicleType'
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VehicleType'
+          description: ''
+    delete:
+      operationId: vehicle_types_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - vehicle
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/vehicle/vehicles/:
+    get:
+      operationId: vehicle_vehicles_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - vehicle
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Vehicle'
+          description: ''
+    post:
+      operationId: vehicle_vehicles_create
+      tags:
+      - vehicle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Vehicle'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Vehicle'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Vehicle'
+        required: true
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vehicle'
+          description: ''
+  /api/vehicle/vehicles/{id}/:
+    get:
+      operationId: vehicle_vehicles_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - vehicle
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vehicle'
+          description: ''
+    put:
+      operationId: vehicle_vehicles_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - vehicle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Vehicle'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Vehicle'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Vehicle'
+        required: true
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vehicle'
+          description: ''
+    patch:
+      operationId: vehicle_vehicles_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - vehicle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedVehicle'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedVehicle'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedVehicle'
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vehicle'
+          description: ''
+    delete:
+      operationId: vehicle_vehicles_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - vehicle
+      security:
+      - jwtAuth: []
+      - tokenAuth: []
+      responses:
+        '204':
+          description: No response body
+components:
+  schemas:
+    AuthSession:
+      type: object
+      properties:
+        access:
+          type: string
+          readOnly: true
+        refresh:
+          type: string
+          readOnly: true
+        user:
+          allOf:
+          - $ref: '#/components/schemas/AuthUser'
+          readOnly: true
+      required:
+      - access
+      - refresh
+      - user
+    AuthUser:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        userName:
+          type: string
+        phone:
+          type: string
+          nullable: true
+          maxLength: 15
+        nationalCode:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        fullName:
+          type: string
+          readOnly: true
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+        roleLabel:
+          type: string
+          readOnly: true
+        authority:
+          type: string
+          readOnly: true
+        permissions:
+          type: string
+          readOnly: true
+        avatar:
+          type: string
+          readOnly: true
+        parentId:
+          type: integer
+          readOnly: true
+        accessGroupId:
+          type: integer
+          readOnly: true
+        accessGroupName:
+          type: string
+          readOnly: true
+        is_active:
+          type: boolean
+          title: فعال
+          description: نشان می‌دهد که آیا این کاربر اجازهٔ فعالیت دارد یا خیر. به
+            جای حذف کاربر این تیک را بردارید.
+      required:
+      - accessGroupId
+      - accessGroupName
+      - authority
+      - avatar
+      - firstName
+      - fullName
+      - id
+      - lastName
+      - nationalCode
+      - parentId
+      - permissions
+      - roleLabel
+      - userName
+    Driver:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        userId:
+          type: integer
+          nullable: true
+        userName:
+          type: string
+          readOnly: true
+        name:
+          type: string
+          maxLength: 120
+        status:
+          $ref: '#/components/schemas/DriverStatusEnum'
+        phone:
+          type: string
+          maxLength: 20
+        startDate:
+          type: string
+          format: date
+        score:
+          type: number
+          format: double
+      required:
+      - id
+      - name
+      - score
+      - startDate
+      - userName
+    DriverStatusEnum:
+      enum:
+      - active
+      - inactive
+      type: string
+      description: |-
+        * `active` - Active
+        * `inactive` - Inactive
+    Mission:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          maxLength: 150
+        driverId:
+          type: integer
+          nullable: true
+        driverName:
+          type: string
+          readOnly: true
+        vehicleId:
+          type: integer
+          nullable: true
+        vehicleModel:
+          type: string
+          readOnly: true
+        passengerIds:
+          type: array
+          items:
+            type: integer
+        passengerNames:
+          type: string
+          readOnly: true
+        vehicleType:
+          $ref: '#/components/schemas/VehicleTypeEnum'
+        missionType:
+          $ref: '#/components/schemas/MissionTypeEnum'
+        scheduleType:
+          type: string
+          readOnly: true
+        isSpecial:
+          type: boolean
+        origin:
+          type: string
+          maxLength: 255
+        destination:
+          type: string
+          maxLength: 255
+        pickupPoints:
+          type: array
+          items:
+            type: string
+            maxLength: 255
+        dropoffPoints:
+          type: array
+          items:
+            type: string
+            maxLength: 255
+        originPoints:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoutePoint'
+        destinationPoints:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoutePoint'
+        tripDirection:
+          $ref: '#/components/schemas/TripDirectionEnum'
+        waitMinutes:
+          type: integer
+          minimum: 0
+        peopleCount:
+          type: integer
+          minimum: 1
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+          nullable: true
+        status:
+          $ref: '#/components/schemas/MissionStatusEnum'
+        driverStatus:
+          type: string
+          readOnly: true
+        availableActions:
+          type: string
+          readOnly: true
+        notes:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - availableActions
+      - created_at
+      - destination
+      - driverName
+      - driverStatus
+      - id
+      - passengerNames
+      - peopleCount
+      - scheduleType
+      - startDate
+      - title
+      - updated_at
+      - vehicleModel
+      - vehicleType
+    MissionRequest:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        requesterId:
+          type: integer
+          readOnly: true
+        requesterName:
+          type: string
+          readOnly: true
+        reviewedById:
+          type: integer
+          readOnly: true
+        reviewedByName:
+          type: string
+          readOnly: true
+        missionId:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          maxLength: 150
+        vehicleId:
+          type: integer
+          nullable: true
+        vehicleModel:
+          type: string
+          readOnly: true
+        passengerIds:
+          type: array
+          items:
+            type: integer
+        passengerNames:
+          type: string
+          readOnly: true
+        vehicleType:
+          $ref: '#/components/schemas/VehicleTypeEnum'
+        missionType:
+          $ref: '#/components/schemas/MissionTypeEnum'
+        scheduleType:
+          type: string
+          readOnly: true
+        isSpecial:
+          type: boolean
+        origin:
+          type: string
+          maxLength: 255
+        destination:
+          type: string
+          maxLength: 255
+        pickupPoints:
+          type: array
+          items:
+            type: string
+            maxLength: 255
+        dropoffPoints:
+          type: array
+          items:
+            type: string
+            maxLength: 255
+        originPoints:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoutePoint'
+        destinationPoints:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoutePoint'
+        tripDirection:
+          $ref: '#/components/schemas/TripDirectionEnum'
+        waitMinutes:
+          type: integer
+          minimum: 0
+        peopleCount:
+          type: integer
+          minimum: 1
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+          nullable: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/MissionRequestStatusEnum'
+          readOnly: true
+        notes:
+          type: string
+        adminNote:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - destination
+      - id
+      - missionId
+      - origin
+      - passengerNames
+      - peopleCount
+      - requesterId
+      - requesterName
+      - reviewedById
+      - reviewedByName
+      - scheduleType
+      - startDate
+      - status
+      - title
+      - updated_at
+      - vehicleModel
+      - vehicleType
+    MissionRequestStatusEnum:
+      enum:
+      - pending
+      - approved
+      - rejected
+      type: string
+      description: |-
+        * `pending` - Pending
+        * `approved` - Approved
+        * `rejected` - Rejected
+    MissionStatusEnum:
+      enum:
+      - planned
+      - active
+      - done
+      - canceled
+      type: string
+      description: |-
+        * `planned` - Planned
+        * `active` - Active
+        * `done` - Done
+        * `canceled` - Canceled
+    MissionTypeEnum:
+      enum:
+      - single
+      - periodic
+      type: string
+      description: |-
+        * `single` - Single
+        * `periodic` - Periodic
+    Offense:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        driverId:
+          type: integer
+          nullable: true
+        driverName:
+          type: string
+          readOnly: true
+        missionId:
+          type: integer
+          nullable: true
+        missionTitle:
+          type: string
+          readOnly: true
+        vehicleId:
+          type: integer
+          readOnly: true
+        vehicleModel:
+          type: string
+          readOnly: true
+        offenseType:
+          $ref: '#/components/schemas/OffenseTypeEnum'
+        source:
+          $ref: '#/components/schemas/SourceEnum'
+        severity:
+          $ref: '#/components/schemas/SeverityEnum'
+        distance_km:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+        latitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          nullable: true
+        longitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          nullable: true
+        offenseTime:
+          type: string
+          format: date-time
+        description:
+          type: string
+        registeredById:
+          type: integer
+          readOnly: true
+        registeredByName:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - driverName
+      - id
+      - missionTitle
+      - offenseType
+      - registeredById
+      - registeredByName
+      - updated_at
+      - vehicleId
+      - vehicleModel
+    OffenseTypeEnum:
+      enum:
+      - overspeed
+      - harsh_driving
+      - dangerous_cornering
+      - speeding
+      - route_deviation
+      - unauthorized_stop
+      - fuel_anomaly
+      - other
+      type: string
+      description: |-
+        * `overspeed` - Overspeed
+        * `harsh_driving` - Harsh driving
+        * `dangerous_cornering` - Dangerous cornering
+        * `speeding` - Speeding
+        * `route_deviation` - Route deviation
+        * `unauthorized_stop` - Unauthorized stop
+        * `fuel_anomaly` - Fuel anomaly
+        * `other` - Other
+    PatchedDriver:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        userId:
+          type: integer
+          nullable: true
+        userName:
+          type: string
+          readOnly: true
+        name:
+          type: string
+          maxLength: 120
+        status:
+          $ref: '#/components/schemas/DriverStatusEnum'
+        phone:
+          type: string
+          maxLength: 20
+        startDate:
+          type: string
+          format: date
+        score:
+          type: number
+          format: double
+    PatchedMission:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          maxLength: 150
+        driverId:
+          type: integer
+          nullable: true
+        driverName:
+          type: string
+          readOnly: true
+        vehicleId:
+          type: integer
+          nullable: true
+        vehicleModel:
+          type: string
+          readOnly: true
+        passengerIds:
+          type: array
+          items:
+            type: integer
+        passengerNames:
+          type: string
+          readOnly: true
+        vehicleType:
+          $ref: '#/components/schemas/VehicleTypeEnum'
+        missionType:
+          $ref: '#/components/schemas/MissionTypeEnum'
+        scheduleType:
+          type: string
+          readOnly: true
+        isSpecial:
+          type: boolean
+        origin:
+          type: string
+          maxLength: 255
+        destination:
+          type: string
+          maxLength: 255
+        pickupPoints:
+          type: array
+          items:
+            type: string
+            maxLength: 255
+        dropoffPoints:
+          type: array
+          items:
+            type: string
+            maxLength: 255
+        originPoints:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoutePoint'
+        destinationPoints:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoutePoint'
+        tripDirection:
+          $ref: '#/components/schemas/TripDirectionEnum'
+        waitMinutes:
+          type: integer
+          minimum: 0
+        peopleCount:
+          type: integer
+          minimum: 1
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+          nullable: true
+        status:
+          $ref: '#/components/schemas/MissionStatusEnum'
+        driverStatus:
+          type: string
+          readOnly: true
+        availableActions:
+          type: string
+          readOnly: true
+        notes:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+    PatchedMissionRequest:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        requesterId:
+          type: integer
+          readOnly: true
+        requesterName:
+          type: string
+          readOnly: true
+        reviewedById:
+          type: integer
+          readOnly: true
+        reviewedByName:
+          type: string
+          readOnly: true
+        missionId:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          maxLength: 150
+        vehicleId:
+          type: integer
+          nullable: true
+        vehicleModel:
+          type: string
+          readOnly: true
+        passengerIds:
+          type: array
+          items:
+            type: integer
+        passengerNames:
+          type: string
+          readOnly: true
+        vehicleType:
+          $ref: '#/components/schemas/VehicleTypeEnum'
+        missionType:
+          $ref: '#/components/schemas/MissionTypeEnum'
+        scheduleType:
+          type: string
+          readOnly: true
+        isSpecial:
+          type: boolean
+        origin:
+          type: string
+          maxLength: 255
+        destination:
+          type: string
+          maxLength: 255
+        pickupPoints:
+          type: array
+          items:
+            type: string
+            maxLength: 255
+        dropoffPoints:
+          type: array
+          items:
+            type: string
+            maxLength: 255
+        originPoints:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoutePoint'
+        destinationPoints:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoutePoint'
+        tripDirection:
+          $ref: '#/components/schemas/TripDirectionEnum'
+        waitMinutes:
+          type: integer
+          minimum: 0
+        peopleCount:
+          type: integer
+          minimum: 1
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+          nullable: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/MissionRequestStatusEnum'
+          readOnly: true
+        notes:
+          type: string
+        adminNote:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+    PatchedOffense:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        driverId:
+          type: integer
+          nullable: true
+        driverName:
+          type: string
+          readOnly: true
+        missionId:
+          type: integer
+          nullable: true
+        missionTitle:
+          type: string
+          readOnly: true
+        vehicleId:
+          type: integer
+          readOnly: true
+        vehicleModel:
+          type: string
+          readOnly: true
+        offenseType:
+          $ref: '#/components/schemas/OffenseTypeEnum'
+        source:
+          $ref: '#/components/schemas/SourceEnum'
+        severity:
+          $ref: '#/components/schemas/SeverityEnum'
+        distance_km:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+        latitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          nullable: true
+        longitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+          nullable: true
+        offenseTime:
+          type: string
+          format: date-time
+        description:
+          type: string
+        registeredById:
+          type: integer
+          readOnly: true
+        registeredByName:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+    PatchedUser:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        userName:
+          type: string
+        phone:
+          type: string
+          nullable: true
+          maxLength: 15
+        nationalCode:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        fullName:
+          type: string
+          readOnly: true
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+        roleLabel:
+          type: string
+          readOnly: true
+        authority:
+          type: string
+          readOnly: true
+        permissions:
+          type: string
+          readOnly: true
+        avatar:
+          type: string
+          readOnly: true
+        parentId:
+          type: integer
+          nullable: true
+        accessGroupId:
+          type: integer
+          nullable: true
+        accessGroupName:
+          type: string
+          readOnly: true
+        is_active:
+          type: boolean
+          title: فعال
+          description: نشان می‌دهد که آیا این کاربر اجازهٔ فعالیت دارد یا خیر. به
+            جای حذف کاربر این تیک را بردارید.
+        password:
+          type: string
+          writeOnly: true
+        parentName:
+          type: string
+          readOnly: true
+        subordinateCount:
+          type: string
+          readOnly: true
+        allowedChildRoles:
+          type: string
+          readOnly: true
+        isActive:
+          type: boolean
+    PatchedVehicle:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        typeId:
+          type: integer
+          nullable: true
+        groupId:
+          type: integer
+          nullable: true
+        typeName:
+          type: string
+          readOnly: true
+        groupName:
+          type: string
+          readOnly: true
+        driverId:
+          type: integer
+          nullable: true
+        driverName:
+          type: string
+          readOnly: true
+        driverIds:
+          type: array
+          items:
+            type: integer
+        driverNames:
+          type: string
+          readOnly: true
+        model:
+          type: string
+          maxLength: 120
+        plateNumber:
+          type: string
+        numberOfPeople:
+          type: integer
+          minimum: 1
+        status:
+          $ref: '#/components/schemas/VehicleStatusEnum'
+        parkingPlace:
+          type: string
+        stationPlace:
+          type: string
+        missionPlace:
+          type: string
+        firstKilometer:
+          type: integer
+          minimum: 0
+        currentKilometer:
+          type: integer
+          minimum: 0
+        location:
+          nullable: true
+        gas:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,5}(?:\.\d{0,2})?$
+        serviceReport:
+          type: string
+        technicalServiceReport:
+          type: string
+        insuranceProvider:
+          type: string
+        insurancePolicyNumber:
+          type: string
+        insuranceExpiryDate:
+          type: string
+          format: date
+          nullable: true
+        replacedParts: {}
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+    PatchedVehicleGroup:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 100
+        description:
+          type: string
+    PatchedVehicleInspection:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        vehicleId:
+          type: integer
+        vehicleModel:
+          type: string
+          readOnly: true
+        inspectionDate:
+          type: string
+          format: date
+        status:
+          $ref: '#/components/schemas/VehicleInspectionStatusEnum'
+        inspectorName:
+          type: string
+        inspectionReport:
+          type: string
+        nextInspectionDate:
+          type: string
+          format: date
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+    PatchedVehicleTracking:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        vehicleId:
+          type: integer
+        vehicleModel:
+          type: string
+          readOnly: true
+        latitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+        longitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+        speedKmh:
+          type: integer
+          minimum: 0
+        kilometer:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        gas:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,5}(?:\.\d{0,2})?$
+          nullable: true
+        reportedAt:
+          type: string
+          format: date-time
+        notes:
+          type: string
+    PatchedVehicleType:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 100
+        description:
+          type: string
+    RoleEnum:
+      enum:
+      - admin
+      - transport_manager
+      - transport_specialist
+      - staff
+      - driver
+      - contractor
+      - mechanic
+      - inspector
+      type: string
+      description: |-
+        * `admin` - مدیر سیستم
+        * `transport_manager` - مدیر ترابری
+        * `transport_specialist` - کارشناس ترابری
+        * `staff` - کارمند
+        * `driver` - راننده
+        * `contractor` - پیمانکار
+        * `mechanic` - تعمیرکار
+        * `inspector` - بازرس
+    RoutePoint:
+      type: object
+      properties:
+        address:
+          type: string
+          maxLength: 255
+        lat:
+          type: number
+          format: double
+          nullable: true
+        lng:
+          type: number
+          format: double
+          nullable: true
+        time:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - address
+    SeverityEnum:
+      enum:
+      - low
+      - medium
+      - high
+      - critical
+      type: string
+      description: |-
+        * `low` - Low
+        * `medium` - Medium
+        * `high` - High
+        * `critical` - Critical
+    SignIn:
+      type: object
+      properties:
+        userName:
+          type: string
+        password:
+          type: string
+          writeOnly: true
+      required:
+      - password
+      - userName
+    SignOut:
+      type: object
+      properties:
+        refresh:
+          type: string
+      required:
+      - refresh
+    SourceEnum:
+      enum:
+      - automatic
+      - inspection
+      - staff
+      type: string
+      description: |-
+        * `automatic` - Automatic
+        * `inspection` - Inspection
+        * `staff` - Staff
+    TokenRefreshRequest:
+      type: object
+      properties:
+        refresh:
+          type: string
+      required:
+      - refresh
+    TokenRefreshResponse:
+      type: object
+      properties:
+        access:
+          type: string
+          readOnly: true
+        refresh:
+          type: string
+          readOnly: true
+      required:
+      - access
+      - refresh
+    TripDirectionEnum:
+      enum:
+      - one_way
+      - round_trip
+      type: string
+      description: |-
+        * `one_way` - One way
+        * `round_trip` - Round trip
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        userName:
+          type: string
+        phone:
+          type: string
+          nullable: true
+          maxLength: 15
+        nationalCode:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        fullName:
+          type: string
+          readOnly: true
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+        roleLabel:
+          type: string
+          readOnly: true
+        authority:
+          type: string
+          readOnly: true
+        permissions:
+          type: string
+          readOnly: true
+        avatar:
+          type: string
+          readOnly: true
+        parentId:
+          type: integer
+          nullable: true
+        accessGroupId:
+          type: integer
+          nullable: true
+        accessGroupName:
+          type: string
+          readOnly: true
+        is_active:
+          type: boolean
+          title: فعال
+          description: نشان می‌دهد که آیا این کاربر اجازهٔ فعالیت دارد یا خیر. به
+            جای حذف کاربر این تیک را بردارید.
+        password:
+          type: string
+          writeOnly: true
+        parentName:
+          type: string
+          readOnly: true
+        subordinateCount:
+          type: string
+          readOnly: true
+        allowedChildRoles:
+          type: string
+          readOnly: true
+        isActive:
+          type: boolean
+      required:
+      - accessGroupName
+      - allowedChildRoles
+      - authority
+      - avatar
+      - firstName
+      - fullName
+      - id
+      - lastName
+      - nationalCode
+      - parentName
+      - permissions
+      - roleLabel
+      - subordinateCount
+      - userName
+    Vehicle:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        typeId:
+          type: integer
+          nullable: true
+        groupId:
+          type: integer
+          nullable: true
+        typeName:
+          type: string
+          readOnly: true
+        groupName:
+          type: string
+          readOnly: true
+        driverId:
+          type: integer
+          nullable: true
+        driverName:
+          type: string
+          readOnly: true
+        driverIds:
+          type: array
+          items:
+            type: integer
+        driverNames:
+          type: string
+          readOnly: true
+        model:
+          type: string
+          maxLength: 120
+        plateNumber:
+          type: string
+        numberOfPeople:
+          type: integer
+          minimum: 1
+        status:
+          $ref: '#/components/schemas/VehicleStatusEnum'
+        parkingPlace:
+          type: string
+        stationPlace:
+          type: string
+        missionPlace:
+          type: string
+        firstKilometer:
+          type: integer
+          minimum: 0
+        currentKilometer:
+          type: integer
+          minimum: 0
+        location:
+          nullable: true
+        gas:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,5}(?:\.\d{0,2})?$
+        serviceReport:
+          type: string
+        technicalServiceReport:
+          type: string
+        insuranceProvider:
+          type: string
+        insurancePolicyNumber:
+          type: string
+        insuranceExpiryDate:
+          type: string
+          format: date
+          nullable: true
+        replacedParts: {}
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - currentKilometer
+      - driverName
+      - driverNames
+      - firstKilometer
+      - groupName
+      - id
+      - model
+      - numberOfPeople
+      - typeName
+      - updated_at
+    VehicleGroup:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 100
+        description:
+          type: string
+      required:
+      - id
+      - name
+    VehicleInspection:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        vehicleId:
+          type: integer
+        vehicleModel:
+          type: string
+          readOnly: true
+        inspectionDate:
+          type: string
+          format: date
+        status:
+          $ref: '#/components/schemas/VehicleInspectionStatusEnum'
+        inspectorName:
+          type: string
+        inspectionReport:
+          type: string
+        nextInspectionDate:
+          type: string
+          format: date
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - inspectionDate
+      - inspectionReport
+      - inspectorName
+      - updated_at
+      - vehicleId
+      - vehicleModel
+    VehicleInspectionStatusEnum:
+      enum:
+      - passed
+      - needs_repair
+      - failed
+      type: string
+      description: |-
+        * `passed` - Passed
+        * `needs_repair` - Needs repair
+        * `failed` - Failed
+    VehicleStatusEnum:
+      enum:
+      - active
+      - inactive
+      - maintenance
+      - on_mission
+      type: string
+      description: |-
+        * `active` - Active
+        * `inactive` - Inactive
+        * `maintenance` - Maintenance
+        * `on_mission` - On mission
+    VehicleTracking:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        vehicleId:
+          type: integer
+        vehicleModel:
+          type: string
+          readOnly: true
+        latitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+        longitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,6})?$
+        speedKmh:
+          type: integer
+          minimum: 0
+        kilometer:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        gas:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,5}(?:\.\d{0,2})?$
+          nullable: true
+        reportedAt:
+          type: string
+          format: date-time
+        notes:
+          type: string
+      required:
+      - id
+      - latitude
+      - longitude
+      - vehicleId
+      - vehicleModel
+    VehicleType:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 100
+        description:
+          type: string
+      required:
+      - id
+      - name
+    VehicleTypeEnum:
+      enum:
+      - in_city
+      - out_of_city
+      type: string
+      description: |-
+        * `in_city` - In city
+        * `out_of_city` - Out of city
+  securitySchemes:
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    tokenAuth:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: Token-based authentication with required prefix "Token"

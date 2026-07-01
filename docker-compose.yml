@@ -1,0 +1,10 @@
+services:
+  fleet:
+    build:
+      context: .
+    command: sh -c "python manage.py migrate && uvicorn fleet.asgi:application --host 0.0.0.0 --port 8836"
+    volumes:
+      - .:/app
+    ports:
+      - "8836:8836"
+    restart: unless-stopped
