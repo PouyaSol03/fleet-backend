@@ -133,23 +133,34 @@ class DriverFilter(django_filters.FilterSet):
     )
     score_min = django_filters.NumberFilter(field_name='score', lookup_expr='gte')
     score_max = django_filters.NumberFilter(field_name='score', lookup_expr='lte')
+    
+    statusFilter = django_filters.CharFilter(field_name='status')
+    dateFrom = django_filters.DateFilter(field_name='start_date', lookup_expr='gte')
+    dateTo = django_filters.DateFilter(field_name='start_date', lookup_expr='lte')
+    scoreFrom = django_filters.NumberFilter(field_name='score', lookup_expr='gte')
+    scoreTo = django_filters.NumberFilter(field_name='score', lookup_expr='lte')
 
     class Meta:
         model = Driver
-        fields = ['status', 'start_date_after', 'start_date_before', 'score_min', 'score_max']
+        fields = [
+            'status', 'start_date_after', 'start_date_before', 'score_min', 'score_max',
+            'statusFilter', 'dateFrom', 'dateTo', 'scoreFrom', 'scoreTo'
+        ]
 
 
 class AccessGroupFilter(django_filters.FilterSet):
     parentId = django_filters.NumberFilter(field_name='parent_id')
     isDefault = django_filters.BooleanFilter(field_name='is_default')
     isActive = django_filters.BooleanFilter(field_name='is_active')
+    activeFilter = django_filters.BooleanFilter(field_name='is_active')
 
     class Meta:
         model = AccessGroup
-        fields = ['parentId', 'isDefault', 'isActive']
+        fields = ['parentId', 'isDefault', 'isActive', 'activeFilter']
 
 
 class DriverViewSet(viewsets.ModelViewSet):
+    queryset = Driver.objects.none()
     serializer_class = DriverSerializer
     permission_classes = [IsAuthenticated, HasMappedPermissions]
     permission_required_map = {
@@ -166,7 +177,7 @@ class DriverViewSet(viewsets.ModelViewSet):
         filters.OrderingFilter,
     ]
     filterset_class = DriverFilter
-    search_fields = ['name', 'phone', 'user__username']
+    search_fields = ['id', 'user__id', 'name', 'phone', 'user__username']
     ordering_fields = ['id', 'name', 'start_date', 'score']
     ordering = ['id']
 
@@ -499,7 +510,18 @@ class ResetPasswordView(APIView):
         )
 
 
+class UserFilter(django_filters.FilterSet):
+    accessGroupFilter = django_filters.NumberFilter(field_name='access_group_id')
+    statusFilter = django_filters.BooleanFilter(field_name='is_active')
+    superadminFilter = django_filters.BooleanFilter(field_name='is_superuser')
+
+    class Meta:
+        model = User
+        fields = ['is_active', 'parent', 'access_group', 'accessGroupFilter', 'statusFilter', 'superadminFilter']
+
+
 class UserViewSet(viewsets.ModelViewSet):
+    queryset = User.objects.none()
     serializer_class = UserSerializer
     permission_classes = [IsAuthenticated, HasMappedPermissions]
     permission_required_map = {
@@ -515,7 +537,7 @@ class UserViewSet(viewsets.ModelViewSet):
         filters.SearchFilter,
         filters.OrderingFilter,
     ]
-    filterset_fields = ['is_active', 'parent', 'access_group']
+    filterset_class = UserFilter
     search_fields = [
         'username',
         'first_name',
@@ -549,6 +571,7 @@ class UserViewSet(viewsets.ModelViewSet):
 
 
 class AccessGroupViewSet(viewsets.ModelViewSet):
+    queryset = AccessGroup.objects.none()
     serializer_class = AccessGroupSerializer
     permission_classes = [IsAuthenticated, HasMappedPermissions]
     permission_required_map = {

@@ -44,10 +44,11 @@ class VehicleFilter(django_filters.FilterSet):
     min_kilometer = django_filters.NumberFilter(field_name='current_kilometer', lookup_expr='gte')
     max_kilometer = django_filters.NumberFilter(field_name='current_kilometer', lookup_expr='lte')
     has_location = django_filters.BooleanFilter(method='filter_has_location')
+    statusFilter = django_filters.CharFilter(field_name='status')
 
     class Meta:
         model = Vehicle
-        fields = ['status', 'typeId', 'groupId', 'driverId', 'min_kilometer', 'max_kilometer', 'has_location']
+        fields = ['status', 'typeId', 'groupId', 'driverId', 'min_kilometer', 'max_kilometer', 'has_location', 'statusFilter']
 
     def filter_has_location(self, queryset, name, value):
         if value:
@@ -74,13 +75,15 @@ class VehicleInspectionFilter(django_filters.FilterSet):
     vehicleId = django_filters.NumberFilter(field_name='vehicle_id')
     date_from = django_filters.DateFilter(field_name='inspection_date', lookup_expr='gte')
     date_to = django_filters.DateFilter(field_name='inspection_date', lookup_expr='lte')
+    statusFilter = django_filters.CharFilter(field_name='status')
 
     class Meta:
         model = VehicleInspection
-        fields = ['status', 'vehicleId', 'date_from', 'date_to']
+        fields = ['status', 'vehicleId', 'date_from', 'date_to', 'statusFilter']
 
 
 class VehicleTypeViewSet(viewsets.ModelViewSet):
+    queryset = VehicleType.objects.none()
     serializer_class = VehicleTypeSerializer
     permission_classes = [IsAuthenticated, HasMappedPermissions]
     permission_required_map = {
@@ -104,6 +107,7 @@ class VehicleTypeViewSet(viewsets.ModelViewSet):
 
 
 class VehicleGroupViewSet(viewsets.ModelViewSet):
+    queryset = VehicleGroup.objects.none()
     serializer_class = VehicleGroupSerializer
     permission_classes = [IsAuthenticated, HasMappedPermissions]
     permission_required_map = {
@@ -127,6 +131,7 @@ class VehicleGroupViewSet(viewsets.ModelViewSet):
 
 
 class VehicleViewSet(viewsets.ModelViewSet):
+    queryset = Vehicle.objects.none()
     serializer_class = VehicleSerializer
     permission_classes = [IsAuthenticated, HasMappedPermissions]
     permission_required_map = {
@@ -147,6 +152,9 @@ class VehicleViewSet(viewsets.ModelViewSet):
         'model',
         'imei',
         'plate_number',
+        'type__name',
+        'group__name',
+        'drivers__name',
         'parking_place',
         'station_place',
         'mission_place',
@@ -166,6 +174,7 @@ class VehicleViewSet(viewsets.ModelViewSet):
 
 
 class VehicleTrackingViewSet(viewsets.ModelViewSet):
+    queryset = VehicleTracking.objects.none()
     serializer_class = VehicleTrackingSerializer
     permission_classes = [IsAuthenticated, HasMappedPermissions]
     permission_required_map = {
@@ -219,6 +228,7 @@ class VehicleTrackingViewSet(viewsets.ModelViewSet):
 
 
 class VehicleInspectionViewSet(viewsets.ModelViewSet):
+    queryset = VehicleInspection.objects.none()
     serializer_class = VehicleInspectionSerializer
     permission_classes = [IsAuthenticated, HasMappedPermissions]
     permission_required_map = {

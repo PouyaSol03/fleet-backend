@@ -108,7 +108,7 @@ class OffenseFilter(django_filters.FilterSet):
 
 
 class OffenseViewSet(viewsets.ModelViewSet):
-    queryset = Offense.objects.select_related('driver', 'mission', 'registered_by').all()
+    queryset = Offense.objects.none()
     serializer_class = OffenseSerializer
     permission_classes = [IsAuthenticated, HasMappedPermissions]
     permission_required_map = {
@@ -146,6 +146,7 @@ class MissionViolationReportFilter(django_filters.FilterSet):
 
 
 class MissionViolationReportViewSet(viewsets.ModelViewSet):
+    queryset = MissionViolationReport.objects.none()
     serializer_class = MissionViolationReportSerializer
     permission_classes = [IsAuthenticated]
     http_method_names = ['get', 'post', 'head', 'options']

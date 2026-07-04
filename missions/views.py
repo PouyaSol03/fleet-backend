@@ -51,6 +51,7 @@ class MissionFilter(django_filters.FilterSet):
     wait_max = django_filters.NumberFilter(field_name='driver_wait_minutes', lookup_expr='lte')
     start_date_from = django_filters.DateFilter(field_name='start_date', lookup_expr='gte')
     start_date_to = django_filters.DateFilter(field_name='start_date', lookup_expr='lte')
+    statusFilter = django_filters.CharFilter(field_name='status')
 
     class Meta:
         model = Mission
@@ -66,6 +67,7 @@ class MissionFilter(django_filters.FilterSet):
             'wait_max',
             'start_date_from',
             'start_date_to',
+            'statusFilter',
         ]
 
 
@@ -81,6 +83,7 @@ class MissionRequestFilter(django_filters.FilterSet):
     wait_max = django_filters.NumberFilter(field_name='driver_wait_minutes', lookup_expr='lte')
     start_date_from = django_filters.DateFilter(field_name='start_date', lookup_expr='gte')
     start_date_to = django_filters.DateFilter(field_name='start_date', lookup_expr='lte')
+    statusFilter = django_filters.CharFilter(field_name='status')
 
     class Meta:
         model = MissionRequest
@@ -97,10 +100,12 @@ class MissionRequestFilter(django_filters.FilterSet):
             'wait_max',
             'start_date_from',
             'start_date_to',
+            'statusFilter',
         ]
 
 
 class MissionViewSet(viewsets.ModelViewSet):
+    queryset = Mission.objects.none()
     serializer_class = MissionSerializer
     permission_classes = [IsAuthenticated, HasMappedPermissions]
     permission_required_map = {
@@ -313,6 +318,7 @@ class MissionViewSet(viewsets.ModelViewSet):
 
 
 class MissionRequestViewSet(viewsets.ModelViewSet):
+    queryset = MissionRequest.objects.none()
     serializer_class = MissionRequestSerializer
     permission_classes = [IsAuthenticated, HasMappedPermissions]
     permission_required_map = {
