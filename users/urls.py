@@ -23,6 +23,7 @@ router.register('access-groups', AccessGroupViewSet, basename='access-group')
 router.register('', UserViewSet, basename='user')
 
 urlpatterns = [
+    path('export/', UserViewSet.as_view({'get': 'export'}), name='user-export'),
     path('sign-in/', SignInView.as_view(), name='sign-in'),
     path('sign-up/', SignUpView.as_view(), name='sign-up'),
     path('bootstrap-status/', BootstrapStatusView.as_view(), name='bootstrap-status'),
@@ -31,6 +32,11 @@ urlpatterns = [
     path('forgot-password/', ForgotPasswordView.as_view(), name='forgot-password'),
     path('reset-password/', ResetPasswordView.as_view(), name='reset-password'),
     path('me/', CurrentUserView.as_view(), name='current-user'),
+    path(
+        'drivers/export/',
+        DriverViewSet.as_view({'get': 'export'}),
+        name='driver-export',
+    ),
     path(
         'drivers/',
         DriverViewSet.as_view({'get': 'list', 'post': 'create'}),

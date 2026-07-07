@@ -15,6 +15,8 @@ from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.serializers import TokenRefreshSerializer
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework.decorators import action
+from django.http import HttpResponse
+import openpyxl
 
 from vehicle.selectors import (
     get_visible_inspections_queryset,
@@ -186,6 +188,37 @@ class DriverViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         serializer.save(created_by=self.request.user)
+
+    @action(detail=False, methods=['get'])
+    @extend_schema(
+        tags=['users'],
+        responses={200: None},
+        description="Export drivers to Excel"
+    )
+    def export(self, request):
+        queryset = self.filter_queryset(self.get_queryset())
+        wb = openpyxl.Workbook()
+        ws = wb.active
+        ws.title = "رانندگان"
+        
+        headers = ['شناسه', 'شناسه کاربر', 'نام', 'تلفن', 'وضعیت', 'تاریخ شروع', 'امتیاز']
+        ws.append(headers)
+        
+        for driver in queryset:
+            ws.append([
+                driver.id,
+                driver.user_id if driver.user_id else '',
+                driver.name,
+                driver.phone,
+                'فعال' if driver.status == 'active' else 'غیرفعال',
+                driver.start_date.strftime('%Y-%m-%d') if driver.start_date else '',
+                float(driver.score) if driver.score is not None else 0.0
+            ])
+            
+        response = HttpResponse(content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+        response['Content-Disposition'] = 'attachment; filename="drivers_export.xlsx"'
+        wb.save(response)
+        return response
 
 
 class DashboardSummaryAPIView(APIView):
@@ -568,6 +601,53 @@ class UserViewSet(viewsets.ModelViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
         return super().destroy(request, *args, **kwargs)
+
+    @action(detail=False, methods=['get'])
+    @extend_schema(
+        tags=['users'],
+        responses={200: None},
+        description="Export users to Excel"
+    )
+    def export(self, request):
+        queryset = self.filter_queryset(self.get_queryset())
+        wb = openpyxl.Workbook()
+        ws = wb.active
+        ws.title = "کاربران"
+        
+        headers = ['شناسه', 'نام کاربری', 'نام', 'نام خانوادگی', 'تلفن', 'کد ملی', 'وضعیت', 'دسترسی', 'والد']
+        ws.append(headers)
+        
+        for u in queryset:
+            access = ''
+            if u.is_superuser:
+                access = 'سوپر ادمین'
+            elif getattr(u, 'access_group', None):
+                access = u.access_group.name
+            elif getattr(u, 'is_driver', False):
+                access = 'راننده'
+            else:
+                access = 'بدون گروه'
+                
+            parent_name = ''
+            if getattr(u, 'parent', None):
+                parent_name = u.parent.get_full_name() or u.parent.username
+
+            ws.append([
+                u.id,
+                u.username,
+                u.first_name,
+                u.last_name,
+                u.phone or '',
+                u.national_code or '',
+                'فعال' if u.is_active else 'غیرفعال',
+                access,
+                parent_name
+            ])
+            
+        response = HttpResponse(content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+        response['Content-Disposition'] = 'attachment; filename="users_export.xlsx"'
+        wb.save(response)
+        return response
 
 
 class AccessGroupViewSet(viewsets.ModelViewSet):

@@ -392,7 +392,7 @@ class OperationalReportExportXlsxAPIView(APIView):
         filters_data = filter_serializer.validated_data
 
         offense_queryset = apply_report_filters(
-            Offense.objects.select_related('driver', 'mission'),
+            Offense.objects.select_related('driver', 'mission', 'registered_by'),
             filters_data,
         )
         mission_queryset = get_filtered_missions(filters_data)
@@ -403,81 +403,110 @@ class OperationalReportExportXlsxAPIView(APIView):
             total=Coalesce(Sum('distance_km'), Decimal('0'))
         ).get('total') or Decimal('0')
 
+        top_drivers = list(
+            offense_queryset.values('driver_id', 'driver__name')
+            .exclude(driver_id__isnull=True)
+            .annotate(
+                offense_count=Count('id'),
+                total_distance=Coalesce(Sum('distance_km'), Decimal('0')),
+            )
+            .order_by('-offense_count', '-total_distance')[:10]
+        )
+
+        user = request.user
+        violation_qs = MissionViolationReport.objects.select_related('mission', 'driver', 'reported_by').filter(status=MissionViolationStatus.PENDING)
+        if not user.is_superuser:
+            own_qs = violation_qs.filter(reported_by=user)
+            visible_ids = user.get_subordinate_ids(include_self=True)
+            review_qs = violation_qs.none()
+            if visible_ids:
+                review_qs = violation_qs.filter(
+                    Q(driver__user_id__in=visible_ids) | Q(driver__created_by_id__in=visible_ids)
+                )
+            violation_qs = (own_qs | review_qs).distinct()
+
         from openpyxl import Workbook
 
         workbook = Workbook()
+        
+        # Sheet 1: Summary
         summary_sheet = workbook.active
-        summary_sheet.title = 'Summary'
-        summary_sheet.append(['Metric', 'Value'])
-        summary_sheet.append(['Total missions', total_missions])
-        summary_sheet.append(['Total offenses', total_offenses])
-        summary_sheet.append(['Total distance (km)', float(total_distance)])
+        summary_sheet.title = 'خلاصه وضعیت'
+        summary_sheet.append(['شاخص', 'مقدار'])
+        summary_sheet.append(['کل ماموریت ها', total_missions])
+        summary_sheet.append(['کل تخلفات', total_offenses])
+        summary_sheet.append(['مسافت تخلف (کیلومتر)', float(total_distance)])
 
-        offense_sheet = workbook.create_sheet('Offenses')
-        offense_sheet.append(
-            [
-                'ID',
-                'Driver',
-                'Mission',
-                'Type',
-                'Severity',
-                'Source',
-                'Distance (km)',
-                'Latitude',
-                'Longitude',
-                'Offense time',
-                'Registered by',
-                'Description',
-            ]
-        )
-        for offense in offense_queryset:
-            offense_sheet.append(
-                [
-                    offense.id,
-                    offense.driver.name if offense.driver else '',
-                    offense.mission.title if offense.mission else '',
-                    offense.offense_type,
-                    offense.severity,
-                    offense.source,
-                    float(offense.distance_km),
-                    float(offense.latitude) if offense.latitude is not None else '',
-                    float(offense.longitude) if offense.longitude is not None else '',
-                    offense.offense_time.strftime('%Y-%m-%d %H:%M:%S'),
-                    offense.registered_by.username if offense.registered_by else '',
-                    offense.description,
-                ]
-            )
+        # Sheet 2: Top Drivers
+        top_drivers_sheet = workbook.create_sheet('رانندگان پرریسک')
+        top_drivers_sheet.append(['راننده', 'تعداد تخلف', 'مسافت کل تخلف (کیلومتر)'])
+        for driver in top_drivers:
+            top_drivers_sheet.append([
+                driver['driver__name'],
+                driver['offense_count'],
+                float(driver['total_distance'])
+            ])
 
-        mission_sheet = workbook.create_sheet('Missions')
-        mission_sheet.append(
-            [
-                'ID',
-                'Title',
-                'Driver',
-                'Vehicle type',
-                'Mission type',
-                'Special',
-                'Destination',
-                'Start date',
-                'End date',
-                'Status',
-            ]
-        )
+        # Sheet 3: Missions
+        mission_sheet = workbook.create_sheet('ماموریت ها')
+        mission_sheet.append([
+            'شناسه', 'عنوان', 'راننده', 'نوع وسیله نقلیه', 'نوع ماموریت', 
+            'ویژه', 'مقصد', 'تاریخ شروع', 'تاریخ پایان', 'وضعیت'
+        ])
         for mission in mission_queryset:
-            mission_sheet.append(
-                [
-                    mission.id,
-                    mission.title,
-                    mission.driver.name if mission.driver else '',
-                    mission.vehicle_type,
-                    mission.mission_type,
-                    mission.is_special,
-                    mission.destination,
-                    mission.start_date.strftime('%Y-%m-%d'),
-                    mission.end_date.strftime('%Y-%m-%d') if mission.end_date else '',
-                    mission.status,
-                ]
-            )
+            mission_sheet.append([
+                mission.id,
+                mission.title,
+                mission.driver.name if mission.driver else '',
+                mission.vehicle_type,
+                mission.mission_type,
+                'بله' if mission.is_special else 'خیر',
+                mission.destination,
+                mission.start_date.strftime('%Y-%m-%d') if mission.start_date else '',
+                mission.end_date.strftime('%Y-%m-%d') if mission.end_date else '',
+                mission.status,
+            ])
+
+        # Sheet 4: Pending Violations
+        violations_sheet = workbook.create_sheet('تخلفات در انتظار بررسی')
+        violations_sheet.append([
+            'شناسه', 'گزارش‌دهنده', 'راننده', 'ماموریت', 'نوع تخلف', 
+            'شدت', 'زمان وقوع', 'شرح'
+        ])
+        for violation in violation_qs:
+            violations_sheet.append([
+                violation.id,
+                violation.reported_by.username if violation.reported_by else '',
+                violation.driver.name if violation.driver else '',
+                violation.mission.title if violation.mission else '',
+                violation.offense_type,
+                violation.severity,
+                violation.occurred_at.strftime('%Y-%m-%d %H:%M:%S') if violation.occurred_at else '',
+                violation.description,
+            ])
+
+        # Sheet 5: Offenses
+        offense_sheet = workbook.create_sheet('تخلفات ثبت شده')
+        offense_sheet.append([
+            'شناسه', 'راننده', 'ماموریت', 'نوع تخلف', 'شدت', 
+            'منبع', 'مسافت (کیلومتر)', 'عرض جغرافیایی', 'طول جغرافیایی', 
+            'زمان وقوع', 'ثبت‌کننده', 'شرح'
+        ])
+        for offense in offense_queryset:
+            offense_sheet.append([
+                offense.id,
+                offense.driver.name if offense.driver else '',
+                offense.mission.title if offense.mission else '',
+                offense.offense_type,
+                offense.severity,
+                offense.source,
+                float(offense.distance_km),
+                float(offense.latitude) if offense.latitude is not None else '',
+                float(offense.longitude) if offense.longitude is not None else '',
+                offense.offense_time.strftime('%Y-%m-%d %H:%M:%S') if offense.offense_time else '',
+                offense.registered_by.username if offense.registered_by else '',
+                offense.description,
+            ])
 
         response = HttpResponse(
             content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
