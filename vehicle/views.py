@@ -6,10 +6,12 @@ from django.db.models import Q
 from drf_spectacular.utils import extend_schema
 from rest_framework import filters, viewsets
 from rest_framework import status
+from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from django.http import HttpResponse
 
 from users.permissions import HasMappedPermissions
 
@@ -171,6 +173,49 @@ class VehicleViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         serializer.save(created_by=self.request.user)
+
+    @action(detail=False, methods=['get'])
+    def export(self, request):
+        queryset = self.filter_queryset(self.get_queryset())
+        
+        import openpyxl
+        wb = openpyxl.Workbook()
+        ws = wb.active
+        ws.title = "Vehicles"
+        
+        # Define headers
+        headers = [
+            "شناسه",
+            "گروه",
+            "نوع",
+            "مدل",
+            "پلاک",
+            "شماره VIN",
+            "وضعیت",
+            "کیلومتر کارکرد",
+            "بنزین (لیتر)"
+        ]
+        ws.append(headers)
+        
+        for vehicle in queryset:
+            ws.append([
+                vehicle.id,
+                vehicle.group.name if vehicle.group else "",
+                vehicle.vehicle_type.name if vehicle.vehicle_type else "",
+                vehicle.model,
+                vehicle.plate_number,
+                getattr(vehicle, 'vin_number', ""),
+                vehicle.status,
+                vehicle.current_kilometer,
+                vehicle.gas_liters,
+            ])
+            
+        response = HttpResponse(
+            content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        )
+        response['Content-Disposition'] = 'attachment; filename="vehicles_export.xlsx"'
+        wb.save(response)
+        return response
 
 
 class VehicleTrackingViewSet(viewsets.ModelViewSet):

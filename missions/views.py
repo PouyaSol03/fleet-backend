@@ -10,6 +10,7 @@ from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from django.http import HttpResponse
 
 from users.access import can_review_mission_requests, has_driver_profile
 from users.permissions import HasMappedPermissions
@@ -150,6 +151,58 @@ class MissionViewSet(viewsets.ModelViewSet):
             Q(driver__user_id__in=visible_ids)
             | Q(driver__created_by_id__in=visible_ids)
         ).distinct()
+
+    @action(detail=False, methods=['get'])
+    def export(self, request):
+        queryset = self.filter_queryset(self.get_queryset())
+        
+        import openpyxl
+        wb = openpyxl.Workbook()
+        ws = wb.active
+        ws.title = "Missions"
+        
+        headers = [
+            "شناسه",
+            "عنوان",
+            "راننده",
+            "خودرو",
+            "نوع خودرو",
+            "نوع ماموریت",
+            "ویژه",
+            "مبدا",
+            "مقصد",
+            "زمان انتظار راننده (دقیقه)",
+            "تعداد نفرات",
+            "تاریخ شروع",
+            "تاریخ پایان",
+            "وضعیت",
+        ]
+        ws.append(headers)
+        
+        for mission in queryset:
+            ws.append([
+                mission.id,
+                mission.title,
+                mission.driver.name if mission.driver else "",
+                f"{mission.vehicle.model} ({mission.vehicle.plate_number})" if mission.vehicle else "",
+                mission.vehicle_type,
+                mission.mission_type,
+                "بله" if mission.is_special else "خیر",
+                mission.origin,
+                mission.destination,
+                mission.driver_wait_minutes,
+                mission.people_count,
+                mission.start_date.strftime("%Y-%m-%d") if mission.start_date else "",
+                mission.end_date.strftime("%Y-%m-%d") if mission.end_date else "",
+                mission.status,
+            ])
+            
+        response = HttpResponse(
+            content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        )
+        response['Content-Disposition'] = 'attachment; filename="missions_export.xlsx"'
+        wb.save(response)
+        return response
 
     def _ensure_driver_actor(self, mission):
         user = self.request.user
