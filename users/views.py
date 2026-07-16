@@ -48,6 +48,17 @@ from .serializers import (
 User = get_user_model()
 
 
+class SearchQueryFilter(filters.SearchFilter):
+    def get_search_terms(self, request):
+        value = (
+            request.query_params.get(self.search_param)
+            or request.query_params.get('searchQuery')
+            or ''
+        )
+        value = str(value).replace('\x00', '').replace(',', ' ')
+        return value.split()
+
+
 def shift_month_start(reference: date, months_ago: int) -> date:
     month = reference.month - months_ago
     year = reference.year
@@ -175,7 +186,7 @@ class DriverViewSet(viewsets.ModelViewSet):
     pagination_class = None
     filter_backends = [
         django_filters.DjangoFilterBackend,
-        filters.SearchFilter,
+        SearchQueryFilter,
         filters.OrderingFilter,
     ]
     filterset_class = DriverFilter
@@ -544,13 +555,28 @@ class ResetPasswordView(APIView):
 
 
 class UserFilter(django_filters.FilterSet):
+    accessGroupId = django_filters.NumberFilter(field_name='access_group_id')
+    isActive = django_filters.BooleanFilter(field_name='is_active')
+    isSuperuser = django_filters.BooleanFilter(field_name='is_superuser')
+    parentId = django_filters.NumberFilter(field_name='parent_id')
     accessGroupFilter = django_filters.NumberFilter(field_name='access_group_id')
     statusFilter = django_filters.BooleanFilter(field_name='is_active')
     superadminFilter = django_filters.BooleanFilter(field_name='is_superuser')
 
     class Meta:
         model = User
-        fields = ['is_active', 'parent', 'access_group', 'accessGroupFilter', 'statusFilter', 'superadminFilter']
+        fields = [
+            'is_active',
+            'parent',
+            'access_group',
+            'accessGroupId',
+            'isActive',
+            'isSuperuser',
+            'parentId',
+            'accessGroupFilter',
+            'statusFilter',
+            'superadminFilter',
+        ]
 
 
 class UserViewSet(viewsets.ModelViewSet):
@@ -567,7 +593,7 @@ class UserViewSet(viewsets.ModelViewSet):
     pagination_class = None
     filter_backends = [
         django_filters.DjangoFilterBackend,
-        filters.SearchFilter,
+        SearchQueryFilter,
         filters.OrderingFilter,
     ]
     filterset_class = UserFilter
@@ -664,7 +690,7 @@ class AccessGroupViewSet(viewsets.ModelViewSet):
     pagination_class = None
     filter_backends = [
         django_filters.DjangoFilterBackend,
-        filters.SearchFilter,
+        SearchQueryFilter,
         filters.OrderingFilter,
     ]
     filterset_class = AccessGroupFilter

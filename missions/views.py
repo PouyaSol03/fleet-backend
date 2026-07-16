@@ -41,6 +41,17 @@ from .serializers import (
 )
 
 
+class SearchQueryFilter(filters.SearchFilter):
+    def get_search_terms(self, request):
+        value = (
+            request.query_params.get(self.search_param)
+            or request.query_params.get('searchQuery')
+            or ''
+        )
+        value = str(value).replace('\x00', '').replace(',', ' ')
+        return value.split()
+
+
 class MissionFilter(django_filters.FilterSet):
     driverId = django_filters.NumberFilter(field_name='driver_id')
     vehicleId = django_filters.NumberFilter(field_name='vehicle_id')
@@ -119,7 +130,7 @@ class MissionViewSet(viewsets.ModelViewSet):
     pagination_class = None
     filter_backends = [
         django_filters.DjangoFilterBackend,
-        filters.SearchFilter,
+        SearchQueryFilter,
         filters.OrderingFilter,
     ]
     filterset_class = MissionFilter
@@ -384,7 +395,7 @@ class MissionRequestViewSet(viewsets.ModelViewSet):
     pagination_class = None
     filter_backends = [
         django_filters.DjangoFilterBackend,
-        filters.SearchFilter,
+        SearchQueryFilter,
         filters.OrderingFilter,
     ]
     filterset_class = MissionRequestFilter

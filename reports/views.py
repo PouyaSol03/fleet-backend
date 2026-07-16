@@ -29,6 +29,17 @@ from .serializers import (
 )
 
 
+class SearchQueryFilter(filters.SearchFilter):
+    def get_search_terms(self, request):
+        value = (
+            request.query_params.get(self.search_param)
+            or request.query_params.get('searchQuery')
+            or ''
+        )
+        value = str(value).replace('\x00', '').replace(',', ' ')
+        return value.split()
+
+
 def apply_report_filters(offense_queryset, filters_data):
     queryset = offense_queryset
     date_from = filters_data.get('date_from')
@@ -121,7 +132,7 @@ class OffenseViewSet(viewsets.ModelViewSet):
     pagination_class = None
     filter_backends = [
         django_filters.DjangoFilterBackend,
-        filters.SearchFilter,
+        SearchQueryFilter,
         filters.OrderingFilter,
     ]
     filterset_class = OffenseFilter
@@ -153,7 +164,7 @@ class MissionViolationReportViewSet(viewsets.ModelViewSet):
     pagination_class = None
     filter_backends = [
         django_filters.DjangoFilterBackend,
-        filters.SearchFilter,
+        SearchQueryFilter,
         filters.OrderingFilter,
     ]
     filterset_class = MissionViolationReportFilter

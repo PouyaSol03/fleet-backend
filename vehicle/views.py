@@ -1,5 +1,6 @@
 #  /vehicle/views.py
 import logging
+from decimal import Decimal, InvalidOperation
 
 from django_filters import rest_framework as django_filters
 from django.db.models import Q
@@ -37,6 +38,82 @@ from .selectors import (
 from .traccar import TraccarAPIError, sync_vehicle_queryset_with_traccar
 
 logger = logging.getLogger('fleet.traccar')
+
+
+class SearchQueryFilter(filters.SearchFilter):
+    def get_search_terms(self, request):
+        value = (
+            request.query_params.get(self.search_param)
+            or request.query_params.get('searchQuery')
+            or ''
+        )
+        value = str(value).replace('\x00', '').replace(',', ' ')
+        return value.split()
+
+
+class VehicleSearchFilter(SearchQueryFilter):
+    text_search_fields = [
+        'model',
+        'imei',
+        'plate_number',
+        'vehicle_type__name',
+        'group__name',
+        'assigned_driver__name',
+        'assigned_driver__phone',
+        'assigned_driver__user__username',
+        'assigned_driver__user__phone',
+        'drivers__name',
+        'drivers__phone',
+        'drivers__user__username',
+        'drivers__user__phone',
+        'status',
+        'parking_place',
+        'station_place',
+        'mission_place',
+        'insurance_provider',
+        'insurance_policy_number',
+        'service_and_maintenance_report',
+        'periodic_technical_service_report',
+    ]
+
+    numeric_search_fields = [
+        'id',
+        'capacity',
+        'first_kilometer',
+        'current_kilometer',
+        'traccar_device_id',
+    ]
+
+    decimal_search_fields = ['gas_liters']
+
+    def filter_queryset(self, request, queryset, view):
+        search_terms = self.get_search_terms(request)
+        if not search_terms:
+            return queryset
+
+        for term in search_terms:
+            term_query = Q()
+
+            for field_name in self.text_search_fields:
+                term_query |= Q(**{f'{field_name}__icontains': term})
+
+            if term.isdigit():
+                numeric_value = int(term)
+                for field_name in self.numeric_search_fields:
+                    term_query |= Q(**{field_name: numeric_value})
+
+            try:
+                decimal_value = Decimal(term)
+            except InvalidOperation:
+                decimal_value = None
+
+            if decimal_value is not None:
+                for field_name in self.decimal_search_fields:
+                    term_query |= Q(**{field_name: decimal_value})
+
+            queryset = queryset.filter(term_query)
+
+        return queryset.distinct()
 
 
 class VehicleFilter(django_filters.FilterSet):
@@ -96,7 +173,7 @@ class VehicleTypeViewSet(viewsets.ModelViewSet):
         'DELETE': 'vehicle_types.delete',
     }
     pagination_class = None
-    filter_backends = [filters.SearchFilter, filters.OrderingFilter]
+    filter_backends = [SearchQueryFilter, filters.OrderingFilter]
     search_fields = ['name', 'description']
     ordering_fields = ['id', 'name']
     ordering = ['id']
@@ -120,7 +197,7 @@ class VehicleGroupViewSet(viewsets.ModelViewSet):
         'DELETE': 'vehicle_groups.delete',
     }
     pagination_class = None
-    filter_backends = [filters.SearchFilter, filters.OrderingFilter]
+    filter_backends = [SearchQueryFilter, filters.OrderingFilter]
     search_fields = ['name', 'description']
     ordering_fields = ['id', 'name']
     ordering = ['id']
@@ -146,25 +223,10 @@ class VehicleViewSet(viewsets.ModelViewSet):
     pagination_class = None
     filter_backends = [
         django_filters.DjangoFilterBackend,
-        filters.SearchFilter,
+        VehicleSearchFilter,
         filters.OrderingFilter,
     ]
     filterset_class = VehicleFilter
-    search_fields = [
-        'model',
-        'imei',
-        'plate_number',
-        'type__name',
-        'group__name',
-        'drivers__name',
-        'parking_place',
-        'station_place',
-        'mission_place',
-        'insurance_provider',
-        'insurance_policy_number',
-        'service_and_maintenance_report',
-        'periodic_technical_service_report',
-    ]
     ordering_fields = ['id', 'model', 'current_kilometer', 'gas_liters']
     ordering = ['id']
 
@@ -232,7 +294,7 @@ class VehicleTrackingViewSet(viewsets.ModelViewSet):
     pagination_class = None
     filter_backends = [
         django_filters.DjangoFilterBackend,
-        filters.SearchFilter,
+        SearchQueryFilter,
         filters.OrderingFilter,
     ]
     filterset_class = VehicleTrackingFilter
@@ -286,7 +348,7 @@ class VehicleInspectionViewSet(viewsets.ModelViewSet):
     pagination_class = None
     filter_backends = [
         django_filters.DjangoFilterBackend,
-        filters.SearchFilter,
+        SearchQueryFilter,
         filters.OrderingFilter,
     ]
     filterset_class = VehicleInspectionFilter
