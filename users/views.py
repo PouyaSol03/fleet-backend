@@ -20,8 +20,16 @@ import openpyxl
 
 from vehicle.selectors import (
     get_visible_inspections_queryset,
+    get_visible_trackings_queryset,
     get_visible_vehicle_types_queryset,
     get_visible_vehicles_queryset,
+)
+from missions.models import (
+    Mission,
+    MissionCompletionReport,
+    MissionCompletionReportAction,
+    MissionCompletionReportType,
+    MissionStatus,
 )
 
 from .access import has_driver_profile
@@ -76,10 +84,257 @@ def month_range(month_start: date):
     return month_start, next_month
 
 
+VALID_DASHBOARD_PERIODS = {'daily', 'weekly', 'month', 'year'}
+
+
+def normalize_dashboard_period(value, default='month'):
+    value = str(value or default)
+    return value if value in VALID_DASHBOARD_PERIODS else default
+
+
+def period_start(reference: date, period: str) -> date:
+    if period == 'daily':
+        return reference
+    if period == 'weekly':
+        return reference - timedelta(days=reference.weekday())
+    if period == 'year':
+        return date(reference.year, 1, 1)
+    return reference.replace(day=1)
+
+
+def shift_period_start(reference_start: date, period: str, offset: int) -> date:
+    if period == 'daily':
+        return reference_start + timedelta(days=offset)
+    if period == 'weekly':
+        return reference_start + timedelta(weeks=offset)
+    if period == 'year':
+        return date(reference_start.year + offset, 1, 1)
+    return shift_month_start(reference_start, -offset)
+
+
+def period_range(reference: date, period: str):
+    start = period_start(reference, period)
+    end = shift_period_start(start, period, 1)
+    return start, end
+
+
+def previous_period_range(reference: date, period: str):
+    start = period_start(reference, period)
+    previous_start = shift_period_start(start, period, -1)
+    return previous_start, start
+
+
+def chart_bucket_count(period: str) -> int:
+    return {
+        'daily': 7,
+        'weekly': 8,
+        'month': 6,
+        'year': 5,
+    }.get(period, 6)
+
+
+def format_chart_label(bucket_start: date, period: str) -> str:
+    return bucket_start.isoformat()
+
+
+def get_visible_missions_queryset(user):
+    queryset = Mission.objects.select_related('driver', 'driver__user', 'vehicle')
+
+    if user.is_superuser:
+        return queryset
+
+    if has_driver_profile(user):
+        return queryset.filter(driver=user.driver_profile)
+
+    visible_ids = get_visible_scope_ids(user) or []
+    if not visible_ids:
+        return queryset.none()
+
+    return queryset.filter(
+        Q(driver__user_id__in=visible_ids)
+        | Q(driver__created_by_id__in=visible_ids)
+    ).distinct()
+
+
+def queryset_in_date_range(queryset, field_name: str, start: date, end: date):
+    return queryset.filter(**{
+        f'{field_name}__gte': start,
+        f'{field_name}__lt': end,
+    })
+
+
+def queryset_in_datetime_date_range(queryset, field_name: str, start: date, end: date):
+    return queryset.filter(**{
+        f'{field_name}__date__gte': start,
+        f'{field_name}__date__lt': end,
+    })
+
+
+def get_mission_distance_km(mission_queryset, start: date, end: date) -> int:
+    report_queryset = MissionCompletionReport.objects.filter(
+        mission_id__in=mission_queryset.values('id'),
+        report_type=MissionCompletionReportType.DRIVER,
+        action=MissionCompletionReportAction.COMPLETED,
+        created_at__date__gte=start,
+        created_at__date__lt=end,
+        start_kilometers__isnull=False,
+        end_kilometers__isnull=False,
+    ).values_list('start_kilometers', 'end_kilometers')
+
+    return sum(max((end_km or 0) - (start_km or 0), 0) for start_km, end_km in report_queryset)
+
+
+def estimate_fuel_cost_from_km(kilometers: int) -> int:
+    return int(max(kilometers, 0) * 1450)
+
+
+def range_financials(vehicle_queryset, inspection_queryset, mission_queryset, start: date, end: date):
+    inspections_count = queryset_in_date_range(
+        inspection_queryset,
+        'inspection_date',
+        start,
+        end,
+    ).count()
+    active_vehicles = vehicle_queryset.filter(
+        status='active',
+        created_at__date__lt=end,
+    ).count()
+    inactive_vehicles = vehicle_queryset.filter(
+        status='inactive',
+        created_at__date__lt=end,
+    ).count()
+    mission_income = queryset_in_date_range(
+        mission_queryset,
+        'start_date',
+        start,
+        end,
+    ).aggregate(total=Coalesce(Sum('first_cost'), 0)).get('total') or 0
+
+    income = int(mission_income + (inspections_count * 1500000) + (active_vehicles * 500000))
+    cost = int((inspections_count * 700000) + (inactive_vehicles * 300000))
+
+    return income, cost
+
+
+def build_period_chart(vehicle_queryset, inspection_queryset, mission_queryset, trackings_queryset, period: str, chart_key: str):
+    today = date.today()
+    current_start = period_start(today, period)
+    bucket_count = chart_bucket_count(period)
+    bucket_starts = [
+        shift_period_start(current_start, period, offset)
+        for offset in range(-(bucket_count - 1), 1)
+    ]
+
+    categories = []
+    primary = []
+    secondary = []
+
+    for bucket_start in bucket_starts:
+        bucket_end = shift_period_start(bucket_start, period, 1)
+        categories.append(format_chart_label(bucket_start, period))
+
+        if chart_key == 'fuelUsage':
+            distance_km = get_mission_distance_km(mission_queryset, bucket_start, bucket_end)
+            tracking_fuel = queryset_in_datetime_date_range(
+                trackings_queryset,
+                'reported_at',
+                bucket_start,
+                bucket_end,
+            ).aggregate(total=Sum('gas_liters')).get('total') or 0
+            primary.append(int(tracking_fuel))
+            secondary.append(estimate_fuel_cost_from_km(distance_km))
+        elif chart_key == 'fuelBudget':
+            distance_km = get_mission_distance_km(mission_queryset, bucket_start, bucket_end)
+            budget = estimate_fuel_cost_from_km(distance_km)
+            primary.append(budget)
+            secondary.append(int(budget * 1.12))
+        elif chart_key == 'maintenanceImpact':
+            repairs = queryset_in_date_range(
+                inspection_queryset,
+                'inspection_date',
+                bucket_start,
+                bucket_end,
+            ).filter(status='needs_repair').count()
+            failed = queryset_in_date_range(
+                inspection_queryset,
+                'inspection_date',
+                bucket_start,
+                bucket_end,
+            ).filter(status='failed').count()
+            primary.append(repairs)
+            secondary.append((repairs * 700000) + (failed * 1200000))
+        elif chart_key == 'routeEfficiency':
+            distance_km = get_mission_distance_km(mission_queryset, bucket_start, bucket_end)
+            missions_done = queryset_in_date_range(
+                mission_queryset,
+                'start_date',
+                bucket_start,
+                bucket_end,
+            ).filter(status=MissionStatus.DONE).count()
+            primary.append(distance_km)
+            secondary.append(missions_done)
+        else:
+            income, cost = range_financials(
+                vehicle_queryset,
+                inspection_queryset,
+                mission_queryset,
+                bucket_start,
+                bucket_end,
+            )
+            primary.append(income)
+            secondary.append(cost)
+
+    chart_meta = {
+        'fuelUsage': {
+            'title': 'Fuel usage',
+            'subtitle': 'Estimated fuel usage and fuel cost in selected range',
+            'incomeLabel': 'Fuel liters',
+            'costLabel': 'Fuel cost',
+        },
+        'fuelBudget': {
+            'title': 'Fuel budget',
+            'subtitle': 'Estimated fuel budget and buffered budget in selected range',
+            'incomeLabel': 'Fuel budget',
+            'costLabel': 'Buffered budget',
+        },
+        'maintenanceImpact': {
+            'title': 'Maintenance impact',
+            'subtitle': 'Inspection repair count and estimated maintenance impact',
+            'incomeLabel': 'Repair count',
+            'costLabel': 'Estimated impact',
+        },
+        'routeEfficiency': {
+            'title': 'Route efficiency',
+            'subtitle': 'Completed mission kilometers and mission count',
+            'incomeLabel': 'Kilometers',
+            'costLabel': 'Done missions',
+        },
+        'financial': {
+            'title': 'Financial trend',
+            'subtitle': 'Income and cost comparison in selected range',
+            'incomeLabel': 'Income',
+            'costLabel': 'Cost',
+        },
+    }
+
+    meta = chart_meta.get(chart_key, chart_meta['financial'])
+    return {
+        'categories': categories,
+        'income': primary,
+        'cost': secondary,
+        'title': meta['title'],
+        'subtitle': meta['subtitle'],
+        'incomeLabel': meta['incomeLabel'],
+        'costLabel': meta['costLabel'],
+        'activeKey': chart_key,
+        'period': period,
+    }
+
+
 def percent_change(current: int, previous: int) -> float:
     if previous == 0:
         return 100.0 if current > 0 else 0.0
-    return round(((current - previous) / previous) * 100, 1)
+    return float(round(((current - previous) / previous) * 100, 1))
 
 
 def get_visible_scope_ids(user):
@@ -247,11 +502,25 @@ class DashboardSummaryAPIView(APIView):
         driver_queryset = get_visible_drivers_queryset(request.user)
         vehicle_queryset = get_visible_vehicles_queryset(request.user)
         inspection_queryset = get_visible_inspections_queryset(request.user)
+        tracking_queryset = get_visible_trackings_queryset(request.user)
+        mission_queryset = get_visible_missions_queryset(request.user)
         user_queryset = User.objects.all()
 
         if not request.user.is_superuser:
             visible_ids = request.user.get_subordinate_ids(include_self=True)
             user_queryset = user_queryset.filter(id__in=visible_ids)
+
+        chart_period = normalize_dashboard_period(request.query_params.get('chartPeriod'))
+        chart_key = str(request.query_params.get('chartKey') or 'financial')
+        if chart_key not in {'financial', 'fuelUsage', 'fuelBudget', 'maintenanceImpact', 'routeEfficiency'}:
+            chart_key = 'financial'
+
+        fuel_periods = {
+            'fuelUsage': normalize_dashboard_period(request.query_params.get('fuelUsagePeriod')),
+            'fuelBudget': normalize_dashboard_period(request.query_params.get('fuelBudgetPeriod')),
+            'maintenanceImpact': normalize_dashboard_period(request.query_params.get('maintenanceImpactPeriod')),
+            'routeEfficiency': normalize_dashboard_period(request.query_params.get('routeEfficiencyPeriod')),
+        }
 
         total_users = user_queryset.count()
         total_drivers = driver_queryset.count()
@@ -283,36 +552,82 @@ class DashboardSummaryAPIView(APIView):
             status='inactive', created_at__date__gte=current_month_start
         ).count()
 
-        chart_categories = []
-        chart_income = []
-        chart_cost = []
-
-        for offset in range(4, -1, -1):
-            month_start = shift_month_start(current_month_start, offset)
-            range_start, range_end = month_range(month_start)
-            inspections_month = inspection_queryset.filter(
-                inspection_date__gte=range_start,
-                inspection_date__lt=range_end,
-            ).count()
-            active_vehicles_month = vehicle_queryset.filter(
-                status='active', created_at__date__lt=range_end
-            ).count()
-            inactive_vehicles_month = vehicle_queryset.filter(
-                status='inactive', created_at__date__lt=range_end
-            ).count()
-
-            month_income = (inspections_month * 1500000) + (active_vehicles_month * 500000)
-            month_cost = (inspections_month * 700000) + (inactive_vehicles_month * 300000)
-
-            chart_categories.append(month_start.strftime('%b'))
-            chart_income.append(month_income)
-            chart_cost.append(month_cost)
-
-        total_mileage = (
-            vehicle_queryset.aggregate(total=Coalesce(Sum('current_kilometer'), 0)).get('total')
-            or 0
+        chart = build_period_chart(
+            vehicle_queryset,
+            inspection_queryset,
+            mission_queryset,
+            tracking_queryset,
+            chart_period,
+            chart_key,
         )
-        estimated_fuel = int(total_mileage * 1450)
+
+        def fuel_card_payload(key, title, desc, percent_fallback):
+            period = fuel_periods[key]
+            range_start, range_end = period_range(today, period)
+            previous_start, previous_end = previous_period_range(today, period)
+
+            distance_km = get_mission_distance_km(mission_queryset, range_start, range_end)
+            previous_distance_km = get_mission_distance_km(mission_queryset, previous_start, previous_end)
+            fuel_cost = estimate_fuel_cost_from_km(distance_km)
+            previous_fuel_cost = estimate_fuel_cost_from_km(previous_distance_km)
+
+            if key == 'fuelUsage':
+                value = queryset_in_datetime_date_range(
+                    tracking_queryset,
+                    'reported_at',
+                    range_start,
+                    range_end,
+                ).aggregate(total=Sum('gas_liters')).get('total') or 0
+                previous_value = queryset_in_datetime_date_range(
+                    tracking_queryset,
+                    'reported_at',
+                    previous_start,
+                    previous_end,
+                ).aggregate(total=Sum('gas_liters')).get('total') or 0
+                price = int(value) if value else fuel_cost
+                previous_price = int(previous_value) if previous_value else previous_fuel_cost
+            elif key == 'fuelBudget':
+                price = int(fuel_cost * 1.12)
+                previous_price = int(previous_fuel_cost * 1.12)
+            elif key == 'maintenanceImpact':
+                current_repairs = queryset_in_date_range(
+                    inspection_queryset,
+                    'inspection_date',
+                    range_start,
+                    range_end,
+                ).filter(status__in=['needs_repair', 'failed']).count()
+                previous_repairs = queryset_in_date_range(
+                    inspection_queryset,
+                    'inspection_date',
+                    previous_start,
+                    previous_end,
+                ).filter(status__in=['needs_repair', 'failed']).count()
+                price = int(current_repairs * 850000)
+                previous_price = int(previous_repairs * 850000)
+            else:
+                done_missions = queryset_in_date_range(
+                    mission_queryset,
+                    'start_date',
+                    range_start,
+                    range_end,
+                ).filter(status=MissionStatus.DONE).count()
+                price = int(distance_km or done_missions)
+                previous_done_missions = queryset_in_date_range(
+                    mission_queryset,
+                    'start_date',
+                    previous_start,
+                    previous_end,
+                ).filter(status=MissionStatus.DONE).count()
+                previous_price = int(previous_distance_km or previous_done_missions)
+
+            return {
+                'key': key,
+                'title': title,
+                'desc': desc,
+                'price': price,
+                'percent': percent_change(price, previous_price) if previous_price or price else percent_fallback,
+                'defaultValue': period,
+            }
 
         data = {
             'cards': [
@@ -335,43 +650,17 @@ class DashboardSummaryAPIView(APIView):
                 },
             ],
             'fuelCards': [
-                {
-                    'title': 'Fuel usage',
-                    'desc': 'Estimated fuel usage in selected range',
-                    'price': estimated_fuel,
-                    'percent': 8,
-                    'defaultValue': 'month',
-                },
-                {
-                    'title': 'Fuel budget',
-                    'desc': 'Estimated budget by vehicle mileage',
-                    'price': int(estimated_fuel * 1.12),
-                    'percent': 5,
-                    'defaultValue': 'month',
-                },
-                {
-                    'title': 'Maintenance impact',
-                    'desc': 'Cost impact from maintenance-related idle time',
-                    'price': int(estimated_fuel * 0.35),
-                    'percent': -3,
-                    'defaultValue': 'month',
-                },
-                {
-                    'title': 'Route efficiency',
-                    'desc': 'Fuel savings from route optimization',
-                    'price': int(estimated_fuel * 0.15),
-                    'percent': 12,
-                    'defaultValue': 'month',
-                },
+                fuel_card_payload('fuelUsage', 'Fuel usage', 'Estimated fuel usage in selected range', 0),
+                fuel_card_payload('fuelBudget', 'Fuel budget', 'Estimated budget by vehicle mileage', 0),
+                fuel_card_payload('maintenanceImpact', 'Maintenance impact', 'Cost impact from maintenance-related idle time', 0),
+                fuel_card_payload('routeEfficiency', 'Route efficiency', 'Fuel savings from route optimization', 0),
             ],
             'chart': {
-                'categories': chart_categories,
-                'income': chart_income,
-                'cost': chart_cost,
+                **chart,
                 'details': [
                     {'key': 'reservations', 'value': inspections_total, 'unit': 'count'},
-                    {'key': 'income', 'value': sum(chart_income), 'unit': 'IRR'},
-                    {'key': 'cost', 'value': sum(chart_cost), 'unit': 'IRR'},
+                    {'key': 'income', 'value': sum(chart['income']), 'unit': 'IRR'},
+                    {'key': 'cost', 'value': sum(chart['cost']), 'unit': 'IRR'},
                     {
                         'key': 'vehicleTypes',
                         'value': get_visible_vehicle_types_queryset(request.user).count(),

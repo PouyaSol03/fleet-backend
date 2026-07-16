@@ -428,6 +428,7 @@ class DashboardDriverCardSerializer(serializers.Serializer):
 
 
 class DashboardFuelCardSerializer(serializers.Serializer):
+    key = serializers.CharField(required=False)
     title = serializers.CharField()
     desc = serializers.CharField()
     price = serializers.IntegerField()
@@ -446,6 +447,12 @@ class DashboardChartSerializer(serializers.Serializer):
     income = serializers.ListField(child=serializers.IntegerField())
     cost = serializers.ListField(child=serializers.IntegerField())
     details = DashboardChartDetailSerializer(many=True)
+    title = serializers.CharField(required=False)
+    subtitle = serializers.CharField(required=False)
+    incomeLabel = serializers.CharField(required=False)
+    costLabel = serializers.CharField(required=False)
+    activeKey = serializers.CharField(required=False)
+    period = serializers.CharField(required=False)
 
 
 class DashboardSummaryResponseSerializer(serializers.Serializer):
